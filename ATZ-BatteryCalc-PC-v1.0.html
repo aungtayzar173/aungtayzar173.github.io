@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATZ Battery အသုံးပြုနိုင်စွမ်း</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#eef2f7;color:#1a2332}
+header{background:#12275c;color:#fff;padding:16px 14px;text-align:center}
+header h1{margin:0;font-size:20px}
+header p{margin:6px 0 0;font-size:12.5px;color:#bcd0ff;line-height:1.6}
+.wrap{max-width:560px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h2{margin:0 0 8px;font-size:16px;color:#12275c}
+label{display:block;font-size:13px;margin:11px 0 4px;color:#444}
+input,select{width:100%;padding:9px;border:1.5px solid #c9d4e6;border-radius:8px;font-size:15px;background:#fff}
+input[type=range]{padding:0}
+.chips{display:flex;gap:8px}
+.chip{flex:1;padding:9px;border:1.5px solid #c9d4e6;border-radius:8px;background:#fff;font-size:15px;cursor:pointer}
+.chip.on{background:#1faa55;color:#fff;border-color:#1faa55;font-weight:700}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+</style>
+</head>
+<body>
+<style>
+.preset{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #eef1f6;font-size:14px}
+.addbtn{background:#1faa55;color:#fff;border:0;border-radius:7px;padding:7px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.loadrow{display:flex;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #eef1f6}
+.loadrow .nm{flex:2;font-size:14px}
+.loadrow input{width:72px;flex:none;padding:7px}
+.step{width:31px;height:34px;border:1.5px solid #c9d4e6;background:#fff;border-radius:7px;font-size:16px;cursor:pointer;flex:none}
+.qty{min-width:20px;text-align:center;font-weight:700;flex:none}
+.rm{background:#e5484d;color:#fff;border:0;border-radius:7px;padding:8px 10px;cursor:pointer;flex:none}
+.res{font-size:15px;line-height:1.9}
+.res b{color:#12275c;font-size:16.5px}
+.big{font-size:20px;color:#1faa55;font-weight:800}
+.warn{color:#d92d20;font-size:13.5px;margin-top:6px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border:1px solid #dbe3ef;padding:6px;text-align:center}
+th{background:#12275c;color:#fff}
+.note{font-size:12.5px;color:#666;margin-top:8px;line-height:1.6}
+/* ---------- v1.0 colour states (315 v1.4 system) ---------- */
+.card{border:2px solid transparent}
+.card>h2{margin:-14px -14px 10px;padding:10px 14px;border-radius:10px 10px 0 0}
+.card.st-purple{border-color:#9775fa;background:#f4efff}
+.card.st-purple>h2{background:#e9e2ff}
+.card.st-pass{border-color:#2f9e44;background:#e9f9ee}
+.card.st-pass>h2{background:#d7f5dc}
+.card.st-fail{border-color:#e03131;background:#fdeeee}
+.card.st-fail>h2{background:#ffd9d9}
+.fcount{float:right;font-size:12.5px;color:#7048e8;font-weight:400}
+input.filled,select.filled{font-weight:bold;background:#f1eafd;border-color:#9775fa}
+footer{text-align:center;color:#667;font-size:12.5px;padding:6px 14px 20px;line-height:1.7}
+</style>
+<header>
+<h1>ATZ Battery အသုံးပြုနိုင်စွမ်း</h1>
+<p>Battery ဘယ်နှနာရီ ခံမလဲ · အား ဘယ်လောက် ကျန်လဲ · သွင်းရင် ဘယ်နှာရီ ကြာမလဲ</p>
+</header>
+<div class="wrap">
+<div class="card st-purple" id="card1">
+<h2>၁။ ဘက်ထရီ <span class="fcount" id="fc1"></span></h2>
+<label>Battery အမျိုးအစား</label>
+<select id="btype">
+<option value="lead">Lead-acid (ရေအက်ဆစ်)</option>
+<option value="tub">Tubular</option>
+<option value="agm">AGM</option>
+<option value="gel">Gel</option>
+<option value="nmc">Lithium-ion (NMC)</option>
+<option value="lfp">LiFePO4</option>
+</select>
+<label>တစ်လုံး Volt</label>
+<div class="chips" id="uchips">
+<button type="button" class="chip on" data-v="12">12 V</button>
+<button type="button" class="chip" data-v="24">24 V</button>
+<button type="button" class="chip" data-v="48">48 V</button>
+</div>
+<label>တစ်လုံး Ah</label>
+<input type="number" id="uah" value="100" min="1">
+<label>Series ဆက် အလုံး (S)</label>
+<div class="row">
+<button type="button" class="step" id="sdec">−</button>
+<span class="qty" id="sval" style="flex:1;font-size:16px">1</span>
+<button type="button" class="step" id="sinc">+</button>
+</div>
+<label>Parallel တွဲ (P)</label>
+<div class="row">
+<button type="button" class="step" id="pdec">−</button>
+<span class="qty" id="pval" style="flex:1;font-size:16px">1</span>
+<button type="button" class="step" id="pinc">+</button>
+</div>
+<label>အမြန် ရွေးရန်</label>
+<div class="chips" id="qpchips">
+<button type="button" class="chip" data-s="1" data-p="1">တစ်လုံးထဲ</button>
+<button type="button" class="chip" data-s="2" data-p="1">Series 2 လုံး</button>
+<button type="button" class="chip" data-s="1" data-p="2">Parallel 2 လုံး</button>
+<button type="button" class="chip" data-s="2" data-p="2">2S × 2P</button>
+</div>
+<div class="res" id="bankline" style="margin-top:12px"></div>
+<label>လက်ရှိ အား (SOC %)</label>
+<div class="row">
+<input type="range" id="socR" min="0" max="100" value="100">
+<input type="number" id="soc" value="100" min="0" max="100">
+</div>
+<label>သုံးခွင့် (DOD %)</label>
+<div class="row">
+<input type="range" id="dodR" min="10" max="100" value="50">
+<input type="number" id="dod" value="50" min="10" max="100">
+</div>
+<label>Inverter (W)</label>
+<input type="number" id="invw" value="1000" min="0">
+<label>Inverter Efficiency (%)</label>
+<input type="number" id="inveff" value="85" min="1" max="100">
+</div>
+<div class="card st-purple" id="card2">
+<h2>၂။ သုံးမယ့် ပစ္စည်းများ <span class="fcount" id="fc2"></span></h2>
+<div id="presets"></div>
+<div id="loads"></div>
+<label>ကိုယ့်ပစ္စည်း ထပ်ထည့်</label>
+<div class="row">
+<input id="cname" placeholder="အမည်">
+<input id="cw" type="number" placeholder="W">
+<button type="button" class="addbtn" id="cadd" style="flex:none">+ ထည့်</button>
+</div>
+<div class="res" style="margin-top:10px">စုစုပေါင်း Load: <b id="totw">0 W</b></div>
+</div>
+<div class="card" id="card3">
+<h2>၃။ အဖြေ</h2>
+<div class="res">
+သုံးနိုင်တဲ့ စွမ်းအင်: <b id="rwh">—</b><br>
+ခံမည့် ကြာချိန်: <span class="big" id="rrt">—</span><br>
+Battery က ဆွဲအား: <b id="ra">—</b>
+</div>
+<div id="warn"></div>
+</div>
+<div class="card st-purple" id="card4">
+<h2>၄။ အားသွင်း ကြာချိန်</h2>
+<label>Charger (A)</label>
+<input type="number" id="chga" value="10" min="0">
+<label>သွင်း Efficiency (%)</label>
+<input type="number" id="chgeff" value="85" min="1" max="100">
+<label>Target SOC (%)</label>
+<div class="row">
+<input type="range" id="tgtR" min="10" max="100" value="100">
+<input type="number" id="tgt" value="100" min="10" max="100">
+</div>
+<div class="res" style="margin-top:10px">သွင်းရမည့် ကြာချိန်: <b id="rct">—</b></div>
+</div>
+<div class="card st-purple" id="card5">
+<h2>၅။ Volt ကြည့်၍ SOC ခန့်မှန်း</h2>
+<table>
+<tr><th>SOC %</th><th>Volt</th></tr>
+<tbody id="vtab"></tbody>
+</table>
+<div class="note">မီး မသုံးဘဲ အနားပေး တိုင်းသော Volt ဖြစ်ရပါမည် (resting voltage)</div>
+</div>
+<footer>ATZ Battery အသုံးပြုနိုင်စွမ်း · v1.0<br>
+ဆက်သွယ်ရန်: 09428121483 (Viber / Telegram)</footer>
+</div>
+<script>
+"use strict";
+var TYPES={
+lead:{dod:50,ce:85,fam:"lead"},
+tub:{dod:60,ce:85,fam:"lead"},
+agm:{dod:60,ce:88,fam:"lead"},
+gel:{dod:60,ce:88,fam:"lead"},
+nmc:{dod:80,ce:95,fam:"nmc"},
+lfp:{dod:90,ce:95,fam:"lfp"}};
+var PRESETS=[["LED မီးသီး",10],["မီးချောင်း",20],["WiFi Router",10],
+["ဖုန်း အားသွင်း",15],["Laptop",65],["ပန်ကာ (စားပွဲ)",60],
+["ပန်ကာ (မျက်နှာကျက်)",75],["TV",100],["ရေခဲသေတ္တာ",150],
+["ရေစက် 0.5HP",370],["ထမင်းပေါင်းအိုး",700],["အဲကွန်း 1HP",900],
+["အဲကွန်း 1.5HP",1300],["ရေနွေးအိုး",1500],["မီးပူ (သံပူ)",1000],
+["အခြား",500]];
+var VTAB={
+lead:[[100,12.70],[90,12.62],[80,12.54],[70,12.46],[60,12.38],[50,12.30],[40,12.20],[30,12.10],[20,12.00],[10,11.90]],
+lfp:[[100,13.60],[90,13.40],[80,13.30],[70,13.20],[60,13.10],[50,13.00],[40,12.90],[30,12.80],[20,12.50],[10,12.00]],
+nmc:[[100,12.60],[80,12.00],[60,11.70],[40,11.40],[20,11.10],[10,10.80]]};
+var KEY="atzbatt.draft.v1";
+var S={type:"lead",unitV:12,unitAh:100,S:1,P:1,soc:100,dod:50,invw:1000,inveff:85,chga:10,chgeff:85,targetSoc:100,loads:[]};
+try{var saved=localStorage.getItem(KEY);if(saved){var p=JSON.parse(saved);for(var k in S){if(p[k]!==undefined)S[k]=p[k];}
+if(p.unitV===undefined&&p.V!==undefined)S.unitV=p.V;
+if(p.unitAh===undefined&&p.ah!==undefined)S.unitAh=p.ah;
+if(p.targetSoc===undefined&&p.target!==undefined)S.targetSoc=p.target;}}catch(e){}
+S.S=Math.min(12,Math.max(1,S.S||1));S.P=Math.min(12,Math.max(1,S.P||1));
+S.targetSoc=Math.min(100,Math.max(10,parseFloat(S.targetSoc)||100));
+if(!Array.isArray(S.loads))S.loads=[];
+S.loads.forEach(function(l){if(l.W0===undefined)l.W0=l.W;});
+function bankV(){return (S.unitV||12)*S.S;}
+function bankAh(){return (S.unitAh||0)*S.P;}
+function $(id){return document.getElementById(id);}
+function num(id){var v=parseFloat($(id).value);return isNaN(v)?0:v;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+</script>
+<script>
+"use strict";
+function fmtH(x){
+if(x===null||x===undefined||!isFinite(x))return "—";
+var h=Math.floor(x),m=Math.round((x-h)*60);
+if(m===60){h++;m=0;}
+return h+" နာရီ "+m+" မိနစ်";}
+function renderPresets(){
+var html="";
+PRESETS.forEach(function(p,i){
+html+='<div class="preset"><span>'+p[0]+' · '+p[1]+' W</span><button type="button" class="addbtn" data-add="'+i+'">+ ထပ်ထည့်</button></div>';});
+$("presets").innerHTML=html;
+var btns=document.querySelectorAll("[data-add]");
+for(var i=0;i<btns.length;i++){btns[i].addEventListener("click",function(){
+var p=PRESETS[parseInt(this.getAttribute("data-add"),10)];
+addLoad(p[0],p[1]);});}}
+function addLoad(name,w){
+for(var i=0;i<S.loads.length;i++){if(S.loads[i].name===name){S.loads[i].qty++;renderLoads();calc();save();return;}}
+S.loads.push({name:name,W:w,W0:w,qty:1});renderLoads();calc();save();}
+function renderLoads(){
+var html="";
+S.loads.forEach(function(l,i){
+html+='<div class="loadrow"><span class="nm">'+l.name+'</span>'
++'<input type="number" value="'+l.W+'" data-w="'+i+'"'+(l.W!==l.W0?' class="filled"':'')+'>'
++'<button type="button" class="step" data-dec="'+i+'">−</button>'
++'<span class="qty">'+l.qty+'</span>'
++'<button type="button" class="step" data-inc="'+i+'">+</button>'
++'<button type="button" class="rm" data-rm="'+i+'">ဖျက်</button></div>';});
+$("loads").innerHTML=html||'<div class="note">ပစ္စည်း မထည့်ရသေးပါ — အပေါ်က စာရင်းက + ထပ်ထည့် နှိပ်ပါ။</div>';
+bindLoadRows();}
+function bindLoadRows(){
+var ws=document.querySelectorAll("[data-w]");
+for(var i=0;i<ws.length;i++){ws[i].addEventListener("input",function(){
+var ix=parseInt(this.getAttribute("data-w"),10),v=parseFloat(this.value);
+S.loads[ix].W=isNaN(v)?0:v;
+this.classList.toggle("filled",S.loads[ix].W!==S.loads[ix].W0);calc();save();});}
+var inc=document.querySelectorAll("[data-inc]"),dec=document.querySelectorAll("[data-dec]"),rm=document.querySelectorAll("[data-rm]");
+for(var a=0;a<inc.length;a++){inc[a].addEventListener("click",function(){S.loads[parseInt(this.getAttribute("data-inc"),10)].qty++;renderLoads();calc();save();});}
+for(var b=0;b<dec.length;b++){dec[b].addEventListener("click",function(){var l=S.loads[parseInt(this.getAttribute("data-dec"),10)];if(l.qty>1)l.qty--;renderLoads();calc();save();});}
+for(var c=0;c<rm.length;c++){rm[c].addEventListener("click",function(){S.loads.splice(parseInt(this.getAttribute("data-rm"),10),1);renderLoads();calc();save();});}}
+</script>
+<script>
+"use strict";
+function totalLoad(){var t=0;S.loads.forEach(function(l){t+=l.W*l.qty;});return t;}
+function calc(){
+var V=bankV(),Ah=bankAh(),soc=S.soc,dod=S.dod,eff=S.inveff,load=totalLoad();
+$("bankline").innerHTML="Bank = <b>"+V+" V · "+Ah+" Ah · စုစုပေါင်း "+(S.S*S.P)+" လုံး · "+(V*Ah)+" Wh</b>";
+$("totw").textContent=load+" W";
+var totalWh=V*Ah;
+var floorPct=100-dod;
+var usableWh=totalWh*Math.max(0,soc-floorPct)/100*(eff/100);
+$("rwh").textContent=Math.round(usableWh)+" Wh";
+var runtimeH=load>0?usableWh/load:null;
+$("rrt").textContent=runtimeH===null?"—":fmtH(runtimeH);
+var drawA=load>0?load/(V*(eff/100)):0;
+$("ra").textContent=load>0?drawA.toFixed(1)+" A":"—";
+var w="";
+if(S.invw>0&&load>S.invw)w+='<div class="warn">⚠ Load က Inverter ('+S.invw+' W) ထက် ကျော်နေပါတယ်</div>';
+if(soc<=floorPct)w+='<div class="warn">သုံးနိုင်တဲ့ အား မကျန်တော့ပါ (SOC က DOD အောက်ခြေ အောက် ရောက်နေသည်)</div>';
+if(runtimeH!==null&&runtimeH<1)w+='<div class="warn">မှတ်ချက်: ၁ နာရီ အောက်သာ ခံမည်။</div>';
+$("warn").innerHTML=w;
+var bad=(S.invw>0&&load>S.invw)||(soc<=floorPct)||(usableWh===0);
+$("card3").classList.toggle("st-fail",bad);
+$("card3").classList.toggle("st-pass",!bad);
+var chargeAh=Ah*(S.targetSoc-soc)/100;
+if(chargeAh<=0){$("rct").textContent="သွင်းဖို့ မလိုပါ — Target ("+S.targetSoc+"%) က လက်ရှိ SOC ("+soc+"%) ထက် နည်းနေ/တူနေပါသည်";}
+else if(S.chga<=0||S.chgeff<=0){$("rct").textContent="—";}
+else{$("rct").textContent=fmtH(chargeAh/(S.chga*(S.chgeff/100)));}
+renderVtab();paintColours();}
+function renderVtab(){
+var rows=VTAB[TYPES[S.type].fam],f=bankV()/12,html="";
+rows.forEach(function(r){html+="<tr><td>"+r[0]+"%</td><td>"+(r[1]*f).toFixed(2)+" V</td></tr>";});
+$("vtab").innerHTML=html;}
+function paintColours(){
+var defs={uah:100,soc:100,invw:1000,inveff:85,chga:10,tgt:100};
+for(var id in defs){var el=$(id);if(el)el.classList.toggle("filled",el.value.trim()!==""&&parseFloat(el.value)!==defs[id]);}
+var t=TYPES[S.type];
+$("dod").classList.toggle("filled",$("dod").value.trim()!==""&&parseFloat($("dod").value)!==t.dod);
+$("chgeff").classList.toggle("filled",$("chgeff").value.trim()!==""&&parseFloat($("chgeff").value)!==t.ce);
+$("btype").classList.toggle("filled",S.type!=="lead");
+var ids=["uah","soc","dod","invw","inveff"],n=0;
+for(var i=0;i<ids.length;i++){if($(ids[i]).value.trim()!=="")n++;}
+$("fc1").textContent=n>0?"ဖြည့်ပြီး "+n+"/"+ids.length:"";
+$("fc2").textContent=S.loads.length>0?"ဖြည့်ပြီး "+S.loads.length+"/"+PRESETS.length:"";}
+</script>
+<script>
+"use strict";
+function syncFromInputs(){
+S.unitAh=num("uah");S.soc=num("soc");S.dod=num("dod");
+S.invw=num("invw");S.inveff=num("inveff");
+S.chga=num("chga");S.chgeff=num("chgeff");S.targetSoc=num("tgt");}
+function applyState(){
+$("btype").value=S.type;$("uah").value=S.unitAh;
+$("sval").textContent=S.S;$("pval").textContent=S.P;
+$("soc").value=S.soc;$("socR").value=S.soc;
+$("dod").value=S.dod;$("dodR").value=S.dod;
+$("invw").value=S.invw;$("inveff").value=S.inveff;
+$("chga").value=S.chga;$("chgeff").value=S.chgeff;$("tgt").value=S.targetSoc;$("tgtR").value=S.targetSoc;
+var chips=document.querySelectorAll("#uchips .chip");
+for(var i=0;i<chips.length;i++){
+if(parseInt(chips[i].getAttribute("data-v"),10)===S.unitV)chips[i].classList.add("on");
+else chips[i].classList.remove("on");}}
+function onEdit(){syncFromInputs();calc();save();}
+["uah","soc","dod","invw","inveff","chga","chgeff","tgt"].forEach(function(id){
+$(id).addEventListener("input",onEdit);$(id).addEventListener("change",onEdit);});
+$("socR").addEventListener("input",function(){$("soc").value=this.value;onEdit();});
+$("dodR").addEventListener("input",function(){$("dod").value=this.value;onEdit();});
+$("soc").addEventListener("input",function(){$("socR").value=this.value;});
+$("dod").addEventListener("input",function(){$("dodR").value=this.value;});
+$("tgtR").addEventListener("input",function(){$("tgt").value=this.value;onEdit();});
+$("tgt").addEventListener("input",function(){$("tgtR").value=this.value;});
+$("btype").addEventListener("change",function(){
+S.type=this.value;var t=TYPES[S.type];
+S.dod=t.dod;S.chgeff=t.ce;
+$("dod").value=t.dod;$("dodR").value=t.dod;$("chgeff").value=t.ce;
+calc();save();});
+var uchips=document.querySelectorAll("#uchips .chip");
+for(var i=0;i<uchips.length;i++){uchips[i].addEventListener("click",function(){
+S.unitV=parseInt(this.getAttribute("data-v"),10);applyState();calc();save();});}
+function setSP(s,p){S.S=Math.min(12,Math.max(1,s));S.P=Math.min(12,Math.max(1,p));applyState();calc();save();}
+$("sdec").addEventListener("click",function(){setSP(S.S-1,S.P);});
+$("sinc").addEventListener("click",function(){setSP(S.S+1,S.P);});
+$("pdec").addEventListener("click",function(){setSP(S.S,S.P-1);});
+$("pinc").addEventListener("click",function(){setSP(S.S,S.P+1);});
+var qp=document.querySelectorAll("#qpchips .chip");
+for(var q=0;q<qp.length;q++){qp[q].addEventListener("click",function(){
+setSP(parseInt(this.getAttribute("data-s"),10),parseInt(this.getAttribute("data-p"),10));});}
+$("cadd").addEventListener("click",function(){
+var n=$("cname").value.trim(),w=parseFloat($("cw").value);
+if(!n||isNaN(w)||w<=0)return;
+addLoad(n,w);$("cname").value="";$("cw").value="";
+$("cname").classList.remove("filled");$("cw").classList.remove("filled");});
+$("cname").addEventListener("input",function(){this.classList.toggle("filled",this.value.trim()!=="");});
+$("cw").addEventListener("input",function(){this.classList.toggle("filled",this.value.trim()!=="");});
+applyState();renderPresets();renderLoads();calc();
+</script>
+</body>
+</html>
