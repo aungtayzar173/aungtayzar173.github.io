@@ -1,0 +1,33 @@
+{
+  "name": "လျှပ်စစ် ဥပဒေဆိုင်ရာ လုပ်ထုံးလုပ်နည်းများ",
+  "short_name": "လုပ်ထုံး",
+  "lang": "my",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0b3d2e",
+  "description": "လျှပ်စစ် ဥပဒေဆိုင်ရာ လုပ်ထုံးလုပ်နည်းများ offline lookup (EI Lokhtone v1.6 PWA pilot)",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
